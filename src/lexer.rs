@@ -69,4 +69,16 @@ impl<'src> Lexer<'src> {
 
         Ok(Token { inicio, fin, tipo })
     }
+
+    fn avanzar(&mut self) -> Result<Token, ErrorLexer> {
+        while let Some(caracter) = self.get_caracter() {
+            if !caracter.is_ascii_whitespace() {
+                break;
+            }
+            self.ptr += 1;
+        }
+        let token: Token = self.get_token_actual()?;
+        self.ptr = token.fin;
+        Ok(token)
+    }
 }
