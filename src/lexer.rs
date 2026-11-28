@@ -31,4 +31,8 @@ impl<'src> Lexer<'src> {
     fn new(sourse: &'src [u8]) -> Self {
         Self { sourse, ptr: 0 }
     }
+
+    fn get_caracter(&self) -> Option<u8> {
+        self.sourse.get(self.ptr).copied()
+    }
 }
