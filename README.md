@@ -1,1 +1,1 @@
-# analisador-de-expreciones-algebraicas
+# analizador-de-expresiones-aritmeticas
