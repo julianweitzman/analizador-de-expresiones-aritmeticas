@@ -1,0 +1,28 @@
+//! Análisis léxico: convierte el texto de entrada en tokens.
+
+enum ErrorLexer {
+    CaracterNoAscii,
+    CaracterNoReconocido,
+    LiteralInvalido,
+    FinDeEntrada,
+}
+enum TipoToken {
+    Literal(f64),
+    Mas,
+    Menos,
+    Por,
+    Dividido,
+    AbroParantecis,
+    CierroParentecis,
+}
+
+struct Token {
+    inicio: usize,
+    fin: usize,
+    tipo: TipoToken,
+}
+
+struct Lexer<'src> {
+    sourse: &'src [u8],
+    ptr: usize,
+}
