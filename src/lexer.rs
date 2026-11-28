@@ -81,4 +81,20 @@ impl<'src> Lexer<'src> {
         self.ptr = token.fin;
         Ok(token)
     }
+
+    fn prosesar(mut self) -> Result<Vec<Token>, ErrorLexer> {
+        let mut tokens: Vec<Token> = vec![];
+
+        loop {
+            let token_result: Result<Token, ErrorLexer> = self.avanzar();
+            match token_result {
+                Ok(token) => {
+                    tokens.push(token);
+                    continue;
+                }
+                Err(ErrorLexer::FinDeEntrada) => return Ok(tokens),
+                Err(error) => return Err(error),
+            }
+        }
+    }
 }
