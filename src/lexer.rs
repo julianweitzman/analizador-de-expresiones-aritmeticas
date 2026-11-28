@@ -35,4 +35,38 @@ impl<'src> Lexer<'src> {
     fn get_caracter(&self) -> Option<u8> {
         self.sourse.get(self.ptr).copied()
     }
+
+    fn get_token_actual(&self) -> Result<Token, ErrorLexer> {
+        let inicio = self.ptr;
+        let mut fin = inicio + 1;
+
+        let caracter = self.get_caracter().ok_or(ErrorLexer::FinDeEntrada)?;
+        if !caracter.is_ascii() {
+            return Err(ErrorLexer::CaracterNoAscii);
+        }
+
+        let tipo = match caracter {
+            b'+' => TipoToken::Mas,
+            b'-' => TipoToken::Menos,
+            b'*' => TipoToken::Por,
+            b'/' => TipoToken::Dividido,
+            b'(' => TipoToken::AbroParantecis,
+            b')' => TipoToken::CierroParentecis,
+            b'0'..=b'9' | b'.' => {
+                while let Some(&siguiente) = self.sourse.get(fin) {
+                    if !siguiente.is_ascii_digit() && siguiente != b'.' {
+                        break;
+                    }
+                    fin += 1;
+                }
+                let texto = std::str::from_utf8(&self.sourse[inicio..fin])
+                    .map_err(|_| ErrorLexer::LiteralInvalido)?;
+                let valor = texto.parse().map_err(|_| ErrorLexer::LiteralInvalido)?;
+                TipoToken::Literal(valor)
+            }
+            _ => return Err(ErrorLexer::CaracterNoReconocido),
+        };
+
+        Ok(Token { inicio, fin, tipo })
+    }
 }
