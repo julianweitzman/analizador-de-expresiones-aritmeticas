@@ -26,3 +26,9 @@ struct Lexer<'src> {
     sourse: &'src [u8],
     ptr: usize,
 }
+
+impl<'src> Lexer<'src> {
+    fn new(sourse: &'src [u8]) -> Self {
+        Self { sourse, ptr: 0 }
+    }
+}
