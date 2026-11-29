@@ -12,6 +12,7 @@ pub(crate) enum TipoToken {
     Menos,
     Por,
     Dividido,
+    Elevado,
     AbroParantecis,
     CierroParentecis,
 }
@@ -50,6 +51,7 @@ impl<'src> Lexer<'src> {
             b'-' => TipoToken::Menos,
             b'*' => TipoToken::Por,
             b'/' => TipoToken::Dividido,
+            b'^' => TipoToken::Elevado,
             b'(' => TipoToken::AbroParantecis,
             b')' => TipoToken::CierroParentecis,
             b'0'..=b'9' | b'.' => {
