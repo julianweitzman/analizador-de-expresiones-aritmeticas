@@ -118,3 +118,115 @@ impl Paser {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::lexer::Lexer;
+
+    fn analizar(texto: &str) -> Result<AST, ErrorParser> {
+        let tokens = Lexer::new(texto.as_bytes())
+            .prosesar()
+            .unwrap_or_else(|_| panic!("Entrada léxica inválida: {texto}"));
+        Paser::new(tokens).procesar()
+    }
+
+    fn literal(valor: f64) -> AST {
+        AST::Literal(valor)
+    }
+
+    fn operacion(tipo: TipoDeOperacion, izquierda: AST, derecha: AST) -> AST {
+        AST::OperacionBinario {
+            tipo,
+            izquierda: Box::new(izquierda),
+            derecha: Box::new(derecha),
+        }
+    }
+
+    #[test]
+    fn reconoce_literal() {
+        assert_eq!(analizar(" 2.5 "), Ok(literal(2.5)));
+    }
+
+    #[test]
+    fn respeta_precedencia() {
+        use TipoDeOperacion::*;
+        assert_eq!(
+            analizar("2 + 3 * 4"),
+            Ok(operacion(
+                Suma,
+                literal(2.0),
+                operacion(Multiplicacion, literal(3.0), literal(4.0)),
+            ))
+        );
+        assert_eq!(
+            analizar("2 * 3 + 4"),
+            Ok(operacion(
+                Suma,
+                operacion(Multiplicacion, literal(2.0), literal(3.0)),
+                literal(4.0),
+            ))
+        );
+    }
+
+    #[test]
+    fn agrupa_operaciones_de_igual_prioridad_a_la_izquierda() {
+        use TipoDeOperacion::*;
+        assert_eq!(
+            analizar("8 - 3 - 1"),
+            Ok(operacion(
+                Resta,
+                operacion(Resta, literal(8.0), literal(3.0)),
+                literal(1.0),
+            ))
+        );
+        assert_eq!(
+            analizar("8 / 2 * 3"),
+            Ok(operacion(
+                Multiplicacion,
+                operacion(Division, literal(8.0), literal(2.0)),
+                literal(3.0),
+            ))
+        );
+    }
+
+    #[test]
+    fn reconoce_parentesis_anidados() {
+        use TipoDeOperacion::*;
+        assert_eq!(
+            analizar("((2 + 3) * 4)"),
+            Ok(operacion(
+                Multiplicacion,
+                operacion(Suma, literal(2.0), literal(3.0)),
+                literal(4.0),
+            ))
+        );
+    }
+
+    #[test]
+    fn rechaza_entradas_incompletas() {
+        for texto in ["", "2 +", "2 *", "("] {
+            assert_eq!(analizar(texto), Err(ErrorParser::FinDeEntrada), "{texto}");
+        }
+        assert_eq!(
+            analizar("(2 + 3"),
+            Err(ErrorParser::FaltaCerrarParentesis { apertura: 0 })
+        );
+    }
+
+    #[test]
+    fn rechaza_tokens_inesperados_o_sobrantes() {
+        for (texto, inicio, fin) in [
+            ("2 3", 2, 3),
+            ("2)", 1, 2),
+            ("()", 1, 2),
+            ("2 + * 3", 4, 5),
+            ("*2", 0, 1),
+        ] {
+            assert_eq!(
+                analizar(texto),
+                Err(ErrorParser::TokenInesperado { inicio, fin }),
+                "{texto}"
+            );
+        }
+    }
+}
