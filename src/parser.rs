@@ -118,6 +118,26 @@ impl Paser {
     }
 }
 
+impl AST {
+    fn calcular(&self) -> f64
+    {
+        match self {
+            AST::Literal(valor) => *valor,
+            AST::OperacionBinario { tipo, derecha, izquierda } => {
+                let valor_izquierda: f64 = izquierda.calcular();
+                let valor_deracha: f64 = derecha.calcular();
+
+                match tipo {
+                    TipoDeOperacion::Suma => valor_izquierda + valor_deracha,
+                    TipoDeOperacion::Resta => valor_izquierda - valor_deracha,
+                    TipoDeOperacion::Multiplicacion => valor_izquierda * valor_deracha,
+                    TipoDeOperacion::Division => valor_izquierda / valor_deracha,
+                }
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
