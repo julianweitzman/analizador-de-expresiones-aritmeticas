@@ -18,6 +18,7 @@ pub(crate) enum TipoDeOperacion {
     Resta,
     Multiplicacion,
     Division,
+    Potenciacion,
 }
 
 #[derive(Debug, PartialEq)]
@@ -132,6 +133,7 @@ impl AST {
                     TipoDeOperacion::Resta => valor_izquierda - valor_deracha,
                     TipoDeOperacion::Multiplicacion => valor_izquierda * valor_deracha,
                     TipoDeOperacion::Division => valor_izquierda / valor_deracha,
+                    TipoDeOperacion::Potenciacion => valor_izquierda.powf(valor_deracha),
                 }
             }
         }
