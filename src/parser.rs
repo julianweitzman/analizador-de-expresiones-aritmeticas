@@ -1,24 +1,40 @@
-use crate::lexer::Token;
+//! Análisis sintáctico con precedencia de operaciones y paréntesis.
 
-enum AST<'ast> {
+use crate::lexer::{TipoToken, Token};
+
+#[derive(Debug, PartialEq)]
+pub(crate) enum AST {
     Literal(f64),
-    OperacionBinario { tipo: TipoDeOperacion, derecha: &'ast AST, izquierda: &'ast AST }
+    OperacionBinario {
+        tipo: TipoDeOperacion,
+        derecha: Box<AST>,
+        izquierda: Box<AST>,
+    },
 }
 
-enum TipoDeOperacion {
+#[derive(Debug, PartialEq)]
+pub(crate) enum TipoDeOperacion {
     Suma,
     Resta,
     Multiplicacion,
     Division,
 }
 
+#[derive(Debug, PartialEq)]
+pub(crate) enum ErrorParser {
+    FinDeEntrada,
+    TokenInesperado { inicio: usize, fin: usize },
+    FaltaCerrarParentesis { apertura: usize },
+}
 
-struct Paser {
+pub(crate) struct Paser {
     tokens: Vec<Token>,
+    index: usize,
 }
 
 impl Paser {
-    fn new(tokens: Vec<Token>) -> Self {
-        Self { tokens }
+    pub(crate) fn new(tokens: Vec<Token>) -> Self {
+        Self { tokens, index: 0 }
     }
+
 }
