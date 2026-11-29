@@ -119,7 +119,7 @@ impl Paser {
 }
 
 impl AST {
-    fn calcular(&self) -> f64
+    pub(crate) fn calcular(&self) -> f64
     {
         match self {
             AST::Literal(valor) => *valor,
