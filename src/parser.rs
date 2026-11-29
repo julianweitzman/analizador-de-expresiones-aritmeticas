@@ -58,11 +58,29 @@ impl Paser {
     }
 
     fn termino(&mut self) -> Result<AST, ErrorParser> {
-        self.operaciones(Self::factor, |tipo| match tipo {
+        self.operaciones(Self::potencia, |tipo| match tipo {
             TipoToken::Por => Some(TipoDeOperacion::Multiplicacion),
             TipoToken::Dividido => Some(TipoDeOperacion::Division),
             _ => None,
         })
+    }
+
+    // La recursión a la derecha interpreta 2 ^ 3 ^ 2 como 2 ^ (3 ^ 2).
+    fn potencia(&mut self) -> Result<AST, ErrorParser> {
+        let izquierda = self.factor()?;
+        if matches!(
+            self.tokens.get(self.index).map(|token| &token.tipo),
+            Some(TipoToken::Elevado)
+        ) {
+            self.index += 1;
+            let derecha = self.potencia()?;
+            return Ok(AST::OperacionBinario {
+                tipo: TipoDeOperacion::Potenciacion,
+                izquierda: Box::new(izquierda),
+                derecha: Box::new(derecha),
+            });
+        }
+        Ok(izquierda)
     }
 
     // Agrupa de izquierda a derecha las operaciones de un mismo nivel.
