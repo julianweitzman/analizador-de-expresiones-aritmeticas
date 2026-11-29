@@ -1,12 +1,12 @@
 //! Análisis léxico: convierte el texto de entrada en tokens.
 
-enum ErrorLexer {
+pub(crate) enum ErrorLexer {
     CaracterNoAscii,
     CaracterNoReconocido,
     LiteralInvalido,
     FinDeEntrada,
 }
-enum TipoToken {
+pub(crate) enum TipoToken {
     Literal(f64),
     Mas,
     Menos,
@@ -16,19 +16,19 @@ enum TipoToken {
     CierroParentecis,
 }
 
-struct Token {
-    inicio: usize,
-    fin: usize,
-    tipo: TipoToken,
+pub(crate) struct Token {
+    pub(crate) inicio: usize,
+    pub(crate) fin: usize,
+    pub(crate) tipo: TipoToken,
 }
 
-struct Lexer<'src> {
+pub(crate) struct Lexer<'src> {
     sourse: &'src [u8],
     ptr: usize,
 }
 
 impl<'src> Lexer<'src> {
-    fn new(sourse: &'src [u8]) -> Self {
+    pub(crate) fn new(sourse: &'src [u8]) -> Self {
         Self { sourse, ptr: 0 }
     }
 
@@ -82,7 +82,7 @@ impl<'src> Lexer<'src> {
         Ok(token)
     }
 
-    fn prosesar(mut self) -> Result<Vec<Token>, ErrorLexer> {
+    pub(crate) fn prosesar(mut self) -> Result<Vec<Token>, ErrorLexer> {
         let mut tokens: Vec<Token> = vec![];
 
         loop {
